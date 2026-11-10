@@ -10,7 +10,7 @@ on:
       - "content/**"
       - "themes/**"
       - "src/**"
-      - "project.clj"
+      - "deps.edn"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
@@ -32,14 +32,16 @@ jobs:
           java-version: "21"
       - uses: DeLaGuardo/setup-clojure@13.7.0
         with:
-          lein: 2.12.0
+          cli: latest
       - uses: actions/cache@v6
         with:
-          path: ~/.m2/repository
-          key: m2-${{ runner.os }}-${{ hashFiles('project.clj') }}
+          path: |
+            ~/.m2/repository
+            ~/.gitlibs
+          key: m2-${{ runner.os }}-${{ hashFiles('deps.edn') }}
           restore-keys: m2-${{ runner.os }}-
       - name: Build
-        run: lein run
+        run: clojure -M:build
       - name: Publish to gh-pages
         run: |
           out=public/clojask-website

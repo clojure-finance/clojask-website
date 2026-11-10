@@ -1,7 +1,8 @@
 (ns cryogen.server
   "Preview server: builds the site, rebuilds it when content/ or themes/
-  change, and serves it. `lein serve` uses port 3000; `lein serve 3001`
-  picks another port, and `lein serve-fast` rebuilds only changed pages."
+  change, and serves it. `clojure -X:serve` uses port 3000;
+  `clojure -X:serve :port 3001` picks another port, and
+  `clojure -X:serve-fast` rebuilds only changed pages."
   (:require
    [clojure.string :as string]
    [compojure.core :refer [GET defroutes]]

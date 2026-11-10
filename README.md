@@ -8,14 +8,14 @@ a Clojure dataframe library for larger-than-memory datasets. It is built with
 ## Requirements
 
 - JDK 17 or newer
-- [Leiningen](https://leiningen.org)
+- the [Clojure CLI](https://clojure.org/guides/install_clojure)
 
 ## Preview
 
 ```bash
-lein serve          # http://localhost:3000/clojask-website/
-lein serve 3001     # the same on another port
-lein serve-fast     # rebuild only the pages that changed
+clojure -X:serve              # http://localhost:3000/clojask-website/
+clojure -X:serve :port 3001   # the same on another port
+clojure -X:serve-fast         # rebuild only the pages that changed
 ```
 
 The server rebuilds the site whenever a file under `content/` or `themes/`
@@ -23,11 +23,11 @@ changes. Restart it after changing anything under `src/`.
 
 ## Build and deploy
 
-`lein run` builds the site into `public/clojask-website/`, and exits with an
-error if the build fails.
+`clojure -M:build` builds the site into `public/clojask-website/`, and exits
+with an error if the build fails.
 
 Every push to `main` that touches `content/`, `themes/`, `src/` or
-`project.clj` is built and published to the `gh-pages` branch by the
+`deps.edn` is built and published to the `gh-pages` branch by the
 [`deploy` workflow](.github/workflows/deploy.yml). GitHub Pages serves that
 branch, so **a push to `main` goes live**: preview first.
 
@@ -95,11 +95,11 @@ heading for an ordinary sentence.
   changes. Its sample CSV lives in `content/downloads/aggregation/`.
 - **Examples** is generated from a local clone of
   [clojask-examples](https://github.com/clojure-finance/clojask-examples).
-  Run `lein test` there first (it refreshes `outputs/`), then:
+  Run `clojure -X:test` there first (it refreshes `outputs/`), then:
 
   ```bash
-  lein update-examples                       # reads ../clojask-examples
-  lein update-examples path/to/clojask-examples
+  clojure -M:update-examples                       # reads ../clojask-examples
+  clojure -M:update-examples path/to/clojask-examples
   ```
 
   Edit the example list and descriptions in `src/cryogen/update.clj`, not
@@ -113,5 +113,5 @@ and any outputs that changed. Keep the downloadable script and CSV in sync
 with the quickstart shown on the page. Verify the download in a temporary
 folder with `clojure -M quickstart.clj`; it creates `with-bonus.csv` there.
 
-Run `lein test` to check the search index generation, and `lein run` to build
-the site before publishing.
+Run `clojure -X:test` to check the search index generation, and
+`clojure -M:build` to build the site before publishing.
