@@ -43,7 +43,7 @@
             <a class="brand brand-desktop" href="/clojask-website/">
                 <img class="brand-logo" src="/clojask-website/img/logo.svg" alt="" width="32" height="32">
                 <span class="brand-name">Clojask</span>
-                <span class="version" title="Latest release">v2.1.3</span>
+                <span class="version" title="Latest release">v2.1.4</span>
             </a>
 
             <div class="doc-search" role="search" aria-label="Documentation" data-index="/clojask-website/search.json" hidden>
@@ -140,7 +140,7 @@ East,10
 East,20
 West,30
 West,40
-</code></pre><p>Need to install Clojask first? Follow <a href="/clojask-website/posts-output/get-started/">Get Started</a>. These examples use Clojask 2.1.3 and start from a fresh dataframe each time.</p><h3 id="whole-file-example">Whole-file example</h3><p>Add up all four amounts and count the rows. Set the column type before using a numeric aggregation; CSV values start as strings.</p><pre><code class="clojure">(-&gt; (ck/dataframe "sales.csv")
+</code></pre><p>Need to install Clojask first? Follow <a href="/clojask-website/posts-output/get-started/">Get Started</a>. These examples use Clojask 2.1.4 and start from a fresh dataframe each time.</p><h3 id="whole-file-example">Whole-file example</h3><p>Add up all four amounts and count the rows. Set the column type before using a numeric aggregation; CSV values start as strings.</p><pre><code class="clojure">(-&gt; (ck/dataframe "sales.csv")
     (ck/set-type "Amount" "int")
     (ck/aggregate agg/sum "Amount" "total")
     (ck/aggregate agg/count "Amount" "rows")
