@@ -148,11 +148,11 @@ For the same reason you can't filter on a column created by `operate`. Either wr
 
 These need more than one pass over the data, because rows that belong together can be anywhere in the file:
 
-- **`group-by` + `aggregate`.** First, every row that passes the filters is written to the file for its group, under a temporary `.clojask/` folder in the working directory. Then the workers aggregate the groups in parallel, one group at a time. An aggregation function receives a whole column of one group as a collection, so **each group must fit in memory**, but the dataset as a whole need not.
+- **`group-by` + `aggregate`.** First, every row that passes the filters is added to its group. Clojask holds a limited number of these rows in memory and writes the rest to a temporary file, under a `.clojask/` folder in the working directory. Then the workers aggregate the groups in parallel, one group at a time. An aggregation function receives a whole column of one group as a collection, so **each group must fit in memory**, but the dataset as a whole need not.
 - **`aggregate` without `group-by`** folds every row into a running result, like `reduce`. It uses constant memory however long the file is. The two kinds of aggregation take different functions; see [Aggregation Functions](/posts-output/aggregate-function/).
 - **Joins.** One dataframe is first split into groups by its join keys, as above (for an outer join, both are). The other is then streamed, and each row is matched against its group.
 
-Each `compute` keeps its group files in a folder of its own and deletes them when it finishes, so several computes can run at the same time (since 2.1.4). If your groups fit in memory, `:in-memory true` keeps them in RAM instead, which is faster:
+Each `compute` keeps its temporary files in a folder of its own and deletes them when it finishes, so several computes can run at the same time (since 2.1.4). If your groups fit in memory, `:in-memory true` keeps all of them in RAM, which is faster:
 
 ```clojure
 (ck/compute df 8 "output.csv" :in-memory true)
@@ -194,7 +194,7 @@ For Excel files and custom separators, pass a function that calls [clojask-io](h
 (ck/dataframe (fn [] (input/read-file "data.txt" :sep "|" :stat true :output true)))
 ```
 
-**Output.** `compute` picks the format from the file extension: `csv`, `tsv`, `tab`, `txt` and `dat` are written as text, and `.xlsx` as an Excel workbook (built in memory, so only for results that fit). An existing file is overwritten. With `nil` instead of a path, the result is returned as a vector of rows, header first. Options choose the columns (`:select`, `:exclude`), the header (`:header`), and how each row is written (`:output`, `:melt`).
+**Output.** `compute` picks the format from the file extension: `csv`, `tsv`, `tab`, `txt` and `dat` are written as text, and `.xlsx` as an Excel workbook (built in memory, so only for results that fit). In text files, a field in double quotes can contain separators and line breaks: `dataframe` reads such fields, and `compute` puts quotes around the fields that need them (since 2.1.6). An existing file is overwritten. With `nil` instead of a path, the result is returned as a vector of rows, header first. Options choose the columns (`:select`, `:exclude`), the header (`:header`), and how each row is written (`:output`, `:melt`).
 
 ## When to use something else
 

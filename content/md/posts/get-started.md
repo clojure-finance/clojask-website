@@ -12,13 +12,13 @@ Clojask is on [Clojars](https://clojars.org/com.github.clojure-finance/clojask).
 For a new project, this is the complete `deps.edn`:
 
 ```clojure
-{:deps {com.github.clojure-finance/clojask {:mvn/version "2.1.5"}}}
+{:deps {com.github.clojure-finance/clojask {:mvn/version "2.1.6"}}}
 ```
 
 Leiningen (`project.clj`):
 
 ```clojure
-[com.github.clojure-finance/clojask "2.1.5"]
+[com.github.clojure-finance/clojask "2.1.6"]
 ```
 
 This also brings in [clojask-io](https://github.com/clojure-finance/clojask-io), which reads and writes the files. In your code, require the API under a short alias:
@@ -88,7 +88,7 @@ Employee,EmployeeName,Department,Salary,UpdateDate
 7,Amy,11,50000,2020/11/26
 ```
 
-Seven rows fit in memory, of course. The point is that the same code works unchanged on a file with a billion rows. All outputs below come from running the code with Clojask 2.1.5.
+Seven rows fit in memory, of course. The point is that the same code works unchanged on a file with a billion rows. All outputs below come from running the code with Clojask 2.1.6.
 
 ### 1. Create a dataframe
 
@@ -207,12 +207,12 @@ by-dept.csv:
 ```text
 Department,headcount,total-salary
 11,2,900
-13,1,800
 12,2,1900
+13,1,800
 21,1,700
 ```
 
-Groups come out in the order Clojask stores them, not sorted. `clojask.api.gb-aggregate` has `count`, `sum`, `mean`, `median`, `sd`, `min`, `max` and more, and any function of a collection works too; see [Aggregation Functions](/posts-output/aggregate-function/).
+Groups come out in the order in which they first appear in the input; they are not sorted. `clojask.api.gb-aggregate` has `count`, `sum`, `mean`, `median`, `sd`, `min`, `max` and more, and any function of a collection works too; see [Aggregation Functions](/posts-output/aggregate-function/).
 
 ### 6. Join two files
 
