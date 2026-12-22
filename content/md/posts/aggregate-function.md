@@ -50,7 +50,7 @@ West,30
 West,40
 ```
 
-Need to install Clojask first? Follow [Get Started](/posts-output/get-started/). These examples use Clojask 2.1.4 and start from a fresh dataframe each time.
+Need to install Clojask first? Follow [Get Started](/posts-output/get-started/). These examples use Clojask 2.1.5 and start from a fresh dataframe each time.
 
 ### Whole-file example
 
@@ -84,7 +84,7 @@ Call `group-by` first, then use the group aggregation functions. Here, each team
     (ck/compute 4 "by-team.csv" :exception true))
 ```
 
-**by-team.csv** — one summary row per team; group order may vary:
+**by-team.csv** — one summary row per team, in the order in which the teams first appear in the input:
 
 ```text
 Team,total,average

@@ -167,9 +167,9 @@ Employee,EmployeeName,Department,Salary,UpdateDate
 
 ```text
 Department,max(UpdateDate),sum(Salary)
-13,2020/12/03,800
 11,2020/12/12,50900
 12,2020/12/05,1900
+13,2020/12/03,800
 21,2020/12/05,700
 ```
 
@@ -326,13 +326,13 @@ Employee,EmployeeName,WorkLeave,UpdateDate
 
 ```text
 1_Employee,1_EmployeeName,1_Department,1_Salary,1_UpdateDate,2_Employee,2_EmployeeName,2_WorkLeave,2_UpdateDate
-5,Evelyn,13,800,2020/12/03,,,,
-7,Amy,11,50000,2020/11/26,7,Angel,30,2020/12/11
-6,Ferdinand,21,700,2020/12/05,,,,
-3,Carla,12,900,2020/12/03,3,Carla,5,2020/12/03
 1,Alice,11,300,2020/12/12,1,Alice,20,2020/12/10
-4,Daniel,12,1000,2020/12/05,,,,
 2,Bob,11,600,2020/12/01,2,Bob,15,2020/12/05
+3,Carla,12,900,2020/12/03,3,Carla,5,2020/12/03
+4,Daniel,12,1000,2020/12/05,,,,
+5,Evelyn,13,800,2020/12/03,,,,
+6,Ferdinand,21,700,2020/12/05,,,,
+7,Amy,11,50000,2020/11/26,7,Angel,30,2020/12/11
 ,,,,,8,Leo,100,2020/03/23
 ```
 
@@ -676,11 +676,11 @@ family_id,age_mother,child,dob,gender
 
 ```text
 dob_child1,dob_child2,dob_child3,gender_family_id,gender_age_mother,gender_child1,gender_child2,gender_child3
-1996-06-22,,,2,27,2,,
 1998-11-26,2000-01-29,,1,30,1,2,
-2000-12-05,2005-02-28,,5,29,2,1,
+1996-06-22,,,2,27,2,,
 2002-07-11,2004-04-05,2007-09-02,3,26,2,2,1
 2004-10-10,2009-08-27,2012-07-21,4,32,1,1,1
+2000-12-05,2005-02-28,,5,29,2,1,
 ```
 
 </details>
@@ -755,9 +755,9 @@ datetime,cust,item,sold
 ```text
 utc-time
 2010-01-19 12:12:12
-2010-01-27 07:34:23
 2010-01-22 15:34:23
 2010-01-25 19:34:23
+2010-01-27 07:34:23
 ```
 
 </details>
@@ -767,9 +767,9 @@ utc-time
 ```text
 utc-time,sum(sold)
 2010-01-19 12:12:12,11
-2010-01-27 07:34:23,10
 2010-01-22 15:34:23,14
 2010-01-25 19:34:23,9
+2010-01-27 07:34:23,10
 ```
 
 </details>

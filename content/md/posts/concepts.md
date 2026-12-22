@@ -164,10 +164,10 @@ Each `compute` keeps its group files in a folder of its own and deletes them whe
 | --------- | ----------------------- |
 | Plain `compute` (filters, operations) | Same as the input |
 | `aggregate` without `group-by` | One row of results |
-| `group-by` + `aggregate` | Group order, which is not sorted |
+| `group-by` + `aggregate` | Group by group, in the order in which the groups first appear in the input (since 2.1.5) |
 | Inner, left and rolling joins | Same as the left-hand input |
 | `right-join` | Same as the right-hand input, whose columns also come first |
-| `outer-join` | Group order |
+| `outer-join` | Group by group, in the order in which the groups first appear (since 2.1.5) |
 
 Clojask can't sort a large result as part of the recipe. Sort a small result after reading it back, or see the (deprecated) `sort` in the [API docs](/posts-output/API/#sort-deprecated).
 
