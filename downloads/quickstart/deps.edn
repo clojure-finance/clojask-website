@@ -1,1 +1,1 @@
-{:deps {com.github.clojure-finance/clojask {:mvn/version "2.1.6"}}}
+{:deps {com.github.clojure-finance/clojask {:mvn/version "2.1.7"}}}
