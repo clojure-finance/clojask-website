@@ -152,7 +152,7 @@ These need more than one pass over the data, because rows that belong together c
 - **`aggregate` without `group-by`** folds every row into a running result, like `reduce`. It uses constant memory however long the file is. The two kinds of aggregation take different functions; see [Aggregation Functions](/posts-output/aggregate-function/).
 - **Joins.** One dataframe is first split into groups by its join keys, as above (for an outer join, both are). The other is then streamed, and each row is matched against its group.
 
-The group files are deleted when `compute` finishes. If your groups fit in memory, `:in-memory true` keeps them in RAM instead, which is faster:
+Each `compute` keeps its group files in a folder of its own and deletes them when it finishes, so several computes can run at the same time (since 2.1.4). If your groups fit in memory, `:in-memory true` keeps them in RAM instead, which is faster:
 
 ```clojure
 (ck/compute df 8 "output.csv" :in-memory true)
