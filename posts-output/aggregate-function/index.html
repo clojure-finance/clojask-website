@@ -43,7 +43,7 @@
             <a class="brand brand-desktop" href="/clojask-website/">
                 <img class="brand-logo" src="/clojask-website/img/logo.svg" alt="" width="32" height="32">
                 <span class="brand-name">Clojask</span>
-                <span class="version" title="Latest release">v2.1.4</span>
+                <span class="version" title="Latest release">v2.1.5</span>
             </a>
 
             <div class="doc-search" role="search" aria-label="Documentation" data-index="/clojask-website/search.json" hidden>
@@ -140,7 +140,7 @@ East,10
 East,20
 West,30
 West,40
-</code></pre><p>Need to install Clojask first? Follow <a href="/clojask-website/posts-output/get-started/">Get Started</a>. These examples use Clojask 2.1.4 and start from a fresh dataframe each time.</p><h3 id="whole-file-example">Whole-file example</h3><p>Add up all four amounts and count the rows. Set the column type before using a numeric aggregation; CSV values start as strings.</p><pre><code class="clojure">(-&gt; (ck/dataframe "sales.csv")
+</code></pre><p>Need to install Clojask first? Follow <a href="/clojask-website/posts-output/get-started/">Get Started</a>. These examples use Clojask 2.1.5 and start from a fresh dataframe each time.</p><h3 id="whole-file-example">Whole-file example</h3><p>Add up all four amounts and count the rows. Set the column type before using a numeric aggregation; CSV values start as strings.</p><pre><code class="clojure">(-&gt; (ck/dataframe "sales.csv")
     (ck/set-type "Amount" "int")
     (ck/aggregate agg/sum "Amount" "total")
     (ck/aggregate agg/count "Amount" "rows")
@@ -153,7 +153,7 @@ West,40
     (ck/aggregate gb-agg/sum "Amount" "total")
     (ck/aggregate gb-agg/mean "Amount" "average")
     (ck/compute 4 "by-team.csv" :exception true))
-</code></pre><p><strong>by-team.csv</strong> — one summary row per team; group order may vary:</p><pre><code class="text">Team,total,average
+</code></pre><p><strong>by-team.csv</strong> — one summary row per team, in the order in which the teams first appear in the input:</p><pre><code class="text">Team,total,average
 East,30,15.0
 West,70,35.0
 </code></pre><p>The last argument to <code>aggregate</code> names the output column. See the <a href="/clojask-website/posts-output/API/#aggregate">aggregate API</a> for all arguments and options.</p><h2 id="built-in-functions">Built-in functions</h2><p><span id="clojaskapiaggregate"></span></p><h3 id="available-in-both-namespaces">Available in both namespaces</h3><p>Use the <code>agg/</code> prefix for a whole file and <code>gb-agg/</code> for a group. For example, choose <code>agg/max</code> or <code>gb-agg/max</code> according to your pipeline.</p><table><thead><tr><th>Function</th><th>What it returns</th></tr></thead><tbody><tr><td><code>sum</code></td><td>The sum of numeric values.</td></tr><tr><td><code>count</code></td><td>The number of values, including <code>nil</code>.</td></tr><tr><td><code>min</code> / <code>max</code></td><td>The smallest / largest value, using Clojure's <code>compare</code>.</td></tr><tr><td><code>smallest3</code> / <code>largest3</code></td><td>Up to three values, sorted ascending / descending.</td></tr><tr><td><code>smallestk</code> / <code>largestk</code></td><td>Up to <em>k</em> values, sorted ascending / descending. Wrap the function to supply <em>k</em>; see below.</td></tr></tbody></table><p><span id="clojaskapigb-aggregate"></span></p><h3 id="available-for-groups-only">Available for groups only</h3><p>These functions use the <code>gb-agg/</code> prefix and receive a collection of values.</p><table><thead><tr><th>Function</th><th>What it returns</th></tr></thead><tbody><tr><td><code>mean</code></td><td>The arithmetic mean, as a double.</td></tr><tr><td><code>median</code></td><td>The middle value, or the mean of the two middle values, as a double.</td></tr><tr><td><code>mode</code></td><td>A sorted collection of the most frequent values. Ties return multiple values.</td></tr><tr><td><code>sd</code></td><td>Sample standard deviation, as a double. A group of one value returns <code>0.0</code>.</td></tr><tr><td><code>skew</code></td><td>Pearson's second skewness coefficient: <code>3 × (mean − median) / sd</code>. Returns <code>NaN</code> when all values are equal.</td></tr></tbody></table><h3 id="choose-how-many-values-to-keep">Choose how many values to keep</h3><p>The whole-file functions take <em>k</em> as a <strong>third</strong> argument. The group functions take it as a <strong>second</strong> argument. Wrap them so that Clojask receives a function with the right number of arguments:</p><pre><code class="clojure">;; Whole file: pass top2-step to ck/aggregate without group-by.

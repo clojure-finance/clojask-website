@@ -49,7 +49,7 @@ anything.">
             <a class="brand brand-desktop" href="/clojask-website/">
                 <img class="brand-logo" src="/clojask-website/img/logo.svg" alt="" width="32" height="32">
                 <span class="brand-name">Clojask</span>
-                <span class="version" title="Latest release">v2.1.4</span>
+                <span class="version" title="Latest release">v2.1.5</span>
             </a>
 
             <div class="doc-search" role="search" aria-label="Documentation" data-index="/clojask-website/search.json" hidden>
@@ -225,9 +225,9 @@ Meow	3.2
 6,Ferdinand,21,700,2020/12/05
 7,Amy,11,50000,2020/11/26
 </code></pre></details><details><summary>Output <code>gb-agg.csv</code></summary><pre><code class="text">Department,max(UpdateDate),sum(Salary)
-13,2020/12/03,800
 11,2020/12/12,50900
 12,2020/12/05,1900
+13,2020/12/03,800
 21,2020/12/05,700
 </code></pre></details><details><summary>Output <code>agg.csv</code></summary><pre><code class="text">max(UpdateDate),min(UpdateDate)
 Sat Dec 12 00:00:00 HKT 2020,Thu Nov 26 00:00:00 HKT 2020
@@ -301,13 +301,13 @@ Sat Dec 12 00:00:00 HKT 2020,Thu Nov 26 00:00:00 HKT 2020
 7,Angel,30,2020/12/11
 8,Leo,100,2020/03/23
 </code></pre></details><details><summary>Output <code>outer-join.csv</code></summary><pre><code class="text">1_Employee,1_EmployeeName,1_Department,1_Salary,1_UpdateDate,2_Employee,2_EmployeeName,2_WorkLeave,2_UpdateDate
-5,Evelyn,13,800,2020/12/03,,,,
-7,Amy,11,50000,2020/11/26,7,Angel,30,2020/12/11
-6,Ferdinand,21,700,2020/12/05,,,,
-3,Carla,12,900,2020/12/03,3,Carla,5,2020/12/03
 1,Alice,11,300,2020/12/12,1,Alice,20,2020/12/10
-4,Daniel,12,1000,2020/12/05,,,,
 2,Bob,11,600,2020/12/01,2,Bob,15,2020/12/05
+3,Carla,12,900,2020/12/03,3,Carla,5,2020/12/03
+4,Daniel,12,1000,2020/12/05,,,,
+5,Evelyn,13,800,2020/12/03,,,,
+6,Ferdinand,21,700,2020/12/05,,,,
+7,Amy,11,50000,2020/11/26,7,Angel,30,2020/12/11
 ,,,,,8,Leo,100,2020/03/23
 </code></pre></details><h2 id="rolling-join">Rolling join</h2><p>Match each employee record with the leave record of the nearest date: the latest one not after it (forward) or the earliest one not before it (backward), optionally only within 7 days (<code>:limit</code>).</p><p>Source: <a href="https://github.com/clojure-finance/clojask-examples/blob/main/src/clojask_examples/rolling_join.clj"><code>rolling_join.clj</code></a> · run with <code>clojure -M -m clojask-examples.rolling-join</code></p><pre><code class="clojure">(defn within-days
   "A :limit for rolling joins: join two rows only when their roll values
@@ -534,11 +534,11 @@ Sat Dec 12 00:00:00 HKT 2020,Thu Nov 26 00:00:00 HKT 2020
 4,32,3,2012-07-21,1
 5,29,3,,
 </code></pre></details><details><summary>Output <code>dcast_result.csv</code></summary><pre><code class="text">dob_child1,dob_child2,dob_child3,gender_family_id,gender_age_mother,gender_child1,gender_child2,gender_child3
-1996-06-22,,,2,27,2,,
 1998-11-26,2000-01-29,,1,30,1,2,
-2000-12-05,2005-02-28,,5,29,2,1,
+1996-06-22,,,2,27,2,,
 2002-07-11,2004-04-05,2007-09-02,3,26,2,2,1
 2004-10-10,2009-08-27,2012-07-21,4,32,1,1,1
+2000-12-05,2005-02-28,,5,29,2,1,
 </code></pre></details><h2 id="time-zones">Time zones</h2><p>Parse timestamps that end in a time zone code, convert them to UTC with <code>operate</code>, write them with a custom formatter, and sum sales per UTC timestamp.</p><p>Source: <a href="https://github.com/clojure-finance/clojask-examples/blob/main/src/clojask_examples/timezone.clj"><code>timezone.clj</code></a> · run with <code>clojure -M -m clojask-examples.timezone</code></p><pre><code class="clojure">(def string-zone
   {"UTC" "UTC"
    "HKG" "Asia/Hong_Kong"
@@ -589,14 +589,14 @@ Sat Dec 12 00:00:00 HKT 2020,Thu Nov 26 00:00:00 HKT 2020
 2010-01-26 23:34:23 LA,101,1,10
 </code></pre></details><details><summary>Output <code>timezone1.csv</code></summary><pre><code class="text">utc-time
 2010-01-19 12:12:12
-2010-01-27 07:34:23
 2010-01-22 15:34:23
 2010-01-25 19:34:23
+2010-01-27 07:34:23
 </code></pre></details><details><summary>Output <code>timezone2.csv</code></summary><pre><code class="text">utc-time,sum(sold)
 2010-01-19 12:12:12,11
-2010-01-27 07:34:23,10
 2010-01-22 15:34:23,14
 2010-01-25 19:34:23,9
+2010-01-27 07:34:23,10
 </code></pre></details>
         </div>
 
