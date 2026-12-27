@@ -49,7 +49,7 @@ anything.">
             <a class="brand brand-desktop" href="/clojask-website/">
                 <img class="brand-logo" src="/clojask-website/img/logo.svg" alt="" width="32" height="32">
                 <span class="brand-name">Clojask</span>
-                <span class="version" title="Latest release">v2.1.7</span>
+                <span class="version" title="Latest release">v2.2.0</span>
             </a>
 
             <div class="doc-search" role="search" aria-label="Documentation" data-index="/clojask-website/search.json" hidden>
@@ -230,7 +230,7 @@ Meow	3.2
 13,2020/12/03,800
 21,2020/12/05,700
 </code></pre></details><details><summary>Output <code>agg.csv</code></summary><pre><code class="text">max(UpdateDate),min(UpdateDate)
-Sat Dec 12 00:00:00 HKT 2020,Thu Nov 26 00:00:00 HKT 2020
+2020/12/12,2020/11/26
 </code></pre></details><h2 id="inner-left-and-right-join">Inner, left and right join</h2><p>Join the employee table with a table of leave days on the <code>Employee</code> column. Columns from the left dataframe get the prefix <code>1_</code>, those from the right <code>2_</code>.</p><p>Source: <a href="https://github.com/clojure-finance/clojask-examples/blob/main/src/clojask_examples/ordinary_join.clj"><code>ordinary_join.clj</code></a> · run with <code>clojure -M -m clojask-examples.ordinary-join</code></p><pre><code class="clojure">(defn -main
   []
   (def x (ck/dataframe "resources/employees.csv"))
