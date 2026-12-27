@@ -133,8 +133,8 @@ Source: [`groupby_aggregate.clj`](https://github.com/clojure-finance/clojask-exa
   (ck/group-by df "Department")
   (ck/aggregate df gb-agg/max "UpdateDate")
   ;; can aggregate on multiple columns in a group; the last argument names the
-  ;; output column (the default name comes from the function, which for an
-  ;; anonymous function is something like _main$fn__2093(Salary))
+  ;; output column (the default name comes from the function: max(UpdateDate)
+  ;; above, and fn(Salary) for an anonymous function)
   (ck/aggregate df #(reduce + %) "Salary" "sum(Salary)")
   (ck/compute df 8 "outputs/gb-agg.csv")
 

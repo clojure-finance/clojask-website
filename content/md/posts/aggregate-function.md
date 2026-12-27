@@ -50,7 +50,7 @@ West,30
 West,40
 ```
 
-Need to install Clojask first? Follow [Get Started](/posts-output/get-started/). These examples use Clojask 2.2.0 and start from a fresh dataframe each time.
+Need to install Clojask first? Follow [Get Started](/posts-output/get-started/). These examples use Clojask 2.3.0 and start from a fresh dataframe each time.
 
 ### Whole-file example
 
