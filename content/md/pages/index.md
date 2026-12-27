@@ -31,7 +31,7 @@
 <h3>Look elsewhere when</h3>
 <ul>
 <li>The data fits in memory and you want to explore it interactively: try <a href="https://github.com/techascent/tech.ml.dataset">tech.ml.dataset</a> or <a href="https://github.com/clojure-finance/datajure">Datajure</a></li>
-<li>You need to sort a large result, or look up individual rows</li>
+<li>You need to look up individual rows</li>
 <li>You run on Windows (Clojask supports macOS and Linux)</li>
 </ul>
 </div>

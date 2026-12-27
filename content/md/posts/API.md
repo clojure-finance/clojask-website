@@ -13,7 +13,7 @@ See also [extensions](/posts-output/extensions/) for more native Clojask functio
 
 - The APIs below are defined in namespace `clojask.dataframe`.
 
-- Most dataframe manipulation operations are performed lazily (except for `sort`, which is deprecated). They will be executed all at once when `compute` is called. 
+- Most dataframe manipulation operations are performed lazily (except for `sort`, which runs immediately). They will be executed all at once when `compute` is called. 
 
 - By default (except for Excel input), all columns are assigned with the data type `string` when the dataframe is initialized.
 
@@ -552,9 +552,9 @@ A `clojask.classes.DataFrame.DataFrame` read from the output file (read without 
 
 ---
 
-## Deprecated functions
+## Sort rows
 
-### sort (<red>Deprecated</red>)
+### sort
 
 **Immediately** sort the dataframe
 
@@ -569,4 +569,9 @@ A `clojask.classes.DataFrame.DataFrame` read from the output file (read without 
 ```clojure
 ;; sort by "Salary" in ascending order
 (sort x ["+" "Salary"] "path/output.csv")
+
+;; sort a result: compute it into a file, then sort the dataframe that compute returns
+(def result (compute x 8 "path/result.csv"))
+(set-type result "Salary" "double") ;; to compare numbers, not text
+(sort result ["-" "Salary"] "path/sorted.csv")
 ```

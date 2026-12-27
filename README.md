@@ -84,7 +84,7 @@ heading for an ordinary sentence.
   [`clojask/docs/`](https://github.com/clojure-finance/clojask/tree/2.x.x/docs),
   but is laid out differently: functions are grouped under level 2 sections
   (Read and inspect, Transform, …) with one level 3 heading per function, and
-  the deprecated `sort` comes last. When the upstream file changes, carry the
+  `sort`, which runs outside the pipeline, comes last. When the upstream file changes, carry the
   changes over by hand into that layout.
 - **Extensions** mirrors `clojask.extensions.md` in the same folder. When it
   changes upstream, copy the changes here.

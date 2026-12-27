@@ -169,7 +169,7 @@ Each `compute` keeps its temporary files in a folder of its own and deletes them
 | `right-join` | Same as the right-hand input, whose columns also come first |
 | `outer-join` | Group by group, in the order in which the groups first appear (since 2.1.5) |
 
-Clojask can't sort a large result as part of the recipe. Sort a small result after reading it back, or see the (deprecated) `sort` in the [API docs](/posts-output/API/#sort-deprecated).
+Sorting is not a step of the recipe. To sort a result, write it to a file with `compute` and then [`sort`](/posts-output/API/#sort) the dataframe that `compute` returns.
 
 ## Inputs and outputs
 
