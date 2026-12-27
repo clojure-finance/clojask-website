@@ -44,8 +44,8 @@ Defines the dataframe and returns a `clojask.classes.DataFrame.DataFrame`
 
 | Argument                                        | Type                       | Function                                              | Remarks                                                      |
 | ----------------------------------------------- | -------------------------- | ----------------------------------------------------- | ------------------------------------------------------------ |
-| `input-directory`<br />or<br />`input-function` | String<br /><br />Function | Path of dataset file<br /><br />Source of the dataset | If `input-directory`, the output format is automatically set to correspond to the input format (can be modified by `:output` option during `compute`).<br />If `input-function` comes from `(fn [] (clojask-io.input.read-file ... :stat true :output true))`, the above functions are also supported.<br />If `input-function` is user-defined, the above functions are not available, but you can still change the output format by `:output` option of `compute` later<br />**How to define input-function?**<br />The `input-function` should be a function that returns **lazy** sequence of vectors that represents each row. "Lazy" here is necessary if the dataset is larger than memory. |
-| [`:if-header`]                                  | Boolean                    | If the dataset has column names as the first row      | By default `true`. If `false`, the default column names will be $Col\_i$, where $1\leq i\leq number \space of \space columns$. |
+| `input-directory`<br />or<br />`input-function` | String<br /><br />Function | Path of dataset file<br /><br />Source of the dataset | If `input-directory`, the output format is automatically set to correspond to the input format (can be modified by `:output` option during `compute`).<br />The same holds for an `input-function` of the form `(fn [] (clojask-io.input/read-file ... :stat true :output true))`.<br />With any other `input-function` the output follows the extension of the output path, unless `compute` gets an `:output` function.<br />**How to define input-function?**<br />The `input-function` should be a function that returns **lazy** sequence of vectors that represents each row. "Lazy" here is necessary if the dataset is larger than memory. |
+| [`:if-header`]                                  | Boolean                    | If the dataset has column names as the first row      | By default `true`. If `false`, columns are named `Col_1`, `Col_2` and so on. |
 
 A cell in double quotes can contain separators, line breaks and doubled quotes, so `"Lee, Ann",HK` has the two cells `Lee, Ann` and `HK`. (Since 2.1.6; in earlier versions such a row was split inside the quotes.) Blank lines are skipped, and so is the byte order mark that Excel puts at the start of a "CSV UTF-8" file (since 2.1.7).
 
@@ -71,7 +71,7 @@ Provides a preview of the resulting data (column headings, datatype, and data) b
 | --------------- | ----------------- | ------------------------------------------------------------ | ------------------------ |
 | `dataframe`     | clojask.classes.DataFrame.DataFrame | The operated object                                          |                          |
 | `[sample size]` | Integer           | Specify the sample size taken from the beginning of the dataframe | Default of 1000 elements |
-| `[return size]` | Integer           | Specify the returning size of the dataframe elements         | Default of 10 elements   |
+| `[return size]` | Integer           | The most rows to print                                       | Default of 10 rows       |
 
 ```clojure 
 (print-df x 1000 10)
@@ -88,7 +88,7 @@ Provides a preview of the resulting data (column headings, datatype, and data) b
 | -------------- | ----------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | `dataframe`    | clojask.classes.DataFrame.DataFrame | The operated object                                          |                                                              |
 | `sample size`  | Integer           | Specify the sample size taken from the beginning of the dataframe | Required                                                     |
-| `return size`  | Integer           | Specify the returning size of the dataframe elements         | Required                                                     |
+| `return size`  | Integer           | The most rows to return                                      | Required. Aggregations always use the whole sample.          |
 | [`:format`]    | Boolean           | Whether to format the results to string using the *formatters* defined by `set-type` and `set-formatter` | By default, false, i.e. values are kept as their last data type before formatting |
 
 ```clojure 
@@ -194,6 +194,8 @@ Filter the dataframe by rows.
 | `columns`   | String / collection of strings | The columns that the predicate function would apply to      |                                                              |
 | `predicate` | Function                       | The predicate function to determine if a row should be kept | This function should have the same number of arguments with the above columns and in the same order. Only rows that return `true` will be kept. |
 
+A filter sees the original values, parsed by the column's type: an `operate` on the same column does not change what it filters on, whichever comes first. It cannot use a column made by `operate`; put the calculation into the predicate instead.
+
 **Example**
 
 ```clojure
@@ -232,7 +234,7 @@ A more flexible way to set type by specifying the customized parser.
 | ----------- | ----------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | `dataframe` | clojask.classes.DataFrame.DataFrame | The operated object                                          |                                                              |
 | `column`    | String            | Target columns                                               | Should be existing columns within the dataframe              |
-| `parser `   | function          | The parser function that will parse a string to other types (or even string) | The function should take only one argument which is a string, and values that go through a `group-by` or join on disk (the default) must print as readable EDN: numbers, strings, `java.util.Date` do, `java.time` values do not, so use `:in-memory true` for those. |
+| `parser `   | function          | The parser function that will parse a string to other types (or even string) | The function should take only one argument, which is a string (from an Excel sheet it can also be a number, a date or `nil`). Values that go through a `group-by` or join on disk (the default) must print as readable EDN: numbers, strings, `java.util.Date` do, `java.time` values do not, so use `:in-memory true` for those. |
 
 **Example**
 
@@ -245,7 +247,7 @@ A more flexible way to set type by specifying the customized parser.
 
 ### set-formatter
 
-Set how the values of a column are written to the output.
+Set how the values of a column, and the results of aggregating it, are written to the output.
 
 | Argument    | Type              | Function                                                     | Remarks                                                      |
 | ----------- | ----------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
@@ -285,14 +287,14 @@ Set how the values of a column are written to the output.
 
 ### operate (Column generating)
 
-Calculate the result and store in a new column
+Calculate the result and store in a new column. The function gets the original values, parsed by each column's type, even if an in-place `operate` changes one of those columns.
 
 | Argument         | Type                            | Function                              | Remarks                                                      |
 | ---------------- | ------------------------------- | ------------------------------------- | ------------------------------------------------------------ |
 | `dataframe`      | clojask.classes.DataFrame.DataFrame               | The operated object                   |                                                              |
 | `operation`      | function                        | Function that is to be applied lazily | Argument number should align with the number of column names below, ie *if operation functions takes two arguments, the length of column names should also be two, and in the same order that is passed to the function*. |
-| `column name(s)` | String or collection of Strings | Target columns                        | Should be existing columns within the dataframe.             |
-| `new column`     | String                          | Resultant column                      | Should be a new column name (a String) other than those existing in the dataframe. |
+| `column name(s)` | String or collection of Strings | Target columns                        | Should be columns of the input, not ones made by `operate`.  |
+| `new column`     | String                          | Resultant column                      | Should be a new column name; an existing one throws a `TypeException`. `set-type` and `set-parser` do not work on the new column, `set-formatter` does. |
 
 **Example**
 
@@ -312,7 +314,7 @@ Group the dataframe by some specific columns (always used together with `aggrega
 | Argument       | Type                | Function                                | Remarks                                      |
 | -------------- | ------------------- | --------------------------------------- | -------------------------------------------- |
 | `dataframe`    | clojask.classes.DataFrame.DataFrame   | The operated object                     |                                              |
-| `groupby-keys` | String / Collection | Group by columns (functions of columns) | Find the specification below               . |
+| `groupby-keys` | String / Collection | Group by columns (functions of columns) | Find the specification below                 |
 
 **Example**
 
@@ -373,7 +375,7 @@ Aggregate the dataframe(s) by applying some functions. The aggregation function 
 | `dataframe`            | clojask.classes.DataFrame.DataFrame              | The operated object                   |                                                              |
 | `aggregation function` | function                       | Function to be applied to each column | After `group-by`, a function of one argument, the whole column as a collection (see `clojask.api.gb-aggregate`). Without `group-by`, a reducer `[old-result new-value]` (see `clojask.api.aggregate`). |
 | `column name(s)`       | String or collection of String | Aggregate columns                     | Should be existing columns within the dataframe              |
-| [`new column`]         | String or collection of string | Resultant column                      | Should be new columns not in the dataframe                   |
+| [`new column`]         | String or collection of string | Resultant column                      | Should be new columns not in the dataframe, each with a name of its own; otherwise throws a `TypeException` |
 
 **Example**
 
@@ -401,8 +403,6 @@ Inner / left / right / outer join two dataframes on specific columns
 *Remarks:*
 
 *The registered operations and filters (like `compute`) will be automatically pipelined. You could think of `join` as an operation that first computes the two dataframes then joins them together.*
-
-*Only `compute`, `print-df` and `get-col-names` work on the result of a join.*
 
 
 | Argument          | Type                  | Function                                 | Remarks                                                      |
@@ -482,13 +482,7 @@ Rolling join two dataframes on columns. For each row of a, forward finds the lar
 
 **Return** (Same as inner-join)
 
-A `clojask.classes.JoinedDataFrame.JoinedDataFrame`
-
-Unlike `clojask.classes.DataFrame.DataFrame`, it only supports three operations:
-
-  - `print-df` (shows the column names and types only)
-  - `get-col-names`
-  - `compute`
+A `clojask.classes.JoinedDataFrame.JoinedDataFrame`, with the same three operations.
 
 This means you cannot further apply complicated operations to a joined dataframe. If you need so, an alternative is to first `compute`, then read the result in as a new dataframe.
 
@@ -499,7 +493,7 @@ This means you cannot further apply complicated operations to a joined dataframe
 
 ### enable-debug / disable-debug
 
-Turn debug mode on or off. With debug mode on, operations are no longer checked against a preview when they are added. Both take no arguments and print the new mode.
+Turn debug mode on or off. Normally each operation is tried on the first 100 rows when it is added, and rejected with an exception if it fails there; a failure further down only shows in `compute` (see its `exception` argument). With debug mode on, this check is skipped. Both take no arguments and print the new mode.
 
 ```clojure
 (enable-debug)
@@ -516,15 +510,15 @@ Compute the result. The pre-defined lazy operations will be executed in pipeline
 | ------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------ |
 | `dataframe`         | clojask.classes.DataFrame.DataFrame / clojask.classes.JoinedDataFrame.JoinedDataFrame | The operated object                                          |                                                              |
 | `num of workers`    | int                                                          | The number of worker threads (besides the thread that reads the input and the calling thread, which writes the output) | An integer from 1 to 8, for every kind of compute. |
-| `output path`       | String / `nil`                                               | The path of the output file                                  | The format follows the extension: csv, tsv, tab, txt and dat are written as text, `.xlsx` as an Excel workbook with one sheet, `Sheet1` (built in memory, so the output must fit in memory; `.xls` is rejected). If the path already exists, will overwrite the file.<br>If `nil`, will store the output in memory as a vector of vectors, which represent each row, with the header row first unless `:header false`. See [example](https://github.com/clojure-finance/clojask-examples/blob/main/src/clojask_examples/in_memory.clj). |
-| [`exception`]       | Boolean                                                      | Whether an exception during calculation will cause termination | By default `false`. Is useful for debugging or detecting empty fields |
+| `output path`       | String / `nil`                                               | The path of the output file                                  | The format follows the extension: csv, tsv, tab, txt and dat are written as text, `.xlsx` as an Excel workbook with one sheet, `Sheet1` (built in memory, so the output must fit in memory; `.xls` is rejected). If the path already exists, will overwrite the file, but only once the computation has succeeded: until then the output goes to a temporary file next to it (the path followed by `.clojask-tmp`), which is deleted if `compute` fails. The folder must exist.<br>If `nil`, will store the output in memory as a vector of vectors, which represent each row, with the header row first unless `:header false`. See [example](https://github.com/clojure-finance/clojask-examples/blob/main/src/clojask_examples/in_memory.clj). |
+| [`exception`]       | Boolean                                                      | Whether an exception during calculation will cause termination | By default `false`: a value that cannot be calculated becomes empty, and at the end `compute` prints one warning to `*err*` with the number of such values per column and the row, input and error of the first one. With `true`, the first exception stops `compute`. An exception in a filter, a formatter or an aggregation always stops it. A cell that does not fit its [type](/posts-output/get-started/) is not an exception: it becomes empty, with a warning of its own. Only the columns that the result needs are calculated. |
 | [`order`]           | Boolean                                                      | Has no effect since 2.1                                      | Accepted so that existing calls keep working. Output rows are always in input order, except that group-by and outer joins write theirs group by group, in the order in which the groups first appear in the input. |
 | [`output`]          | Function                                                     | Specify how to output a row vector to the output file        | Takes two arguments.<br />`writer` java.io.BufferedWriter<br />`rows` clojure.lang.PersistentVector (rows) of clojure.lang.PersistentVector (each row)<br />By default the cells of a row are joined with the separator, and a cell that contains the separator, a double quote or a line break is written in double quotes. |
-| [`select`]          | String / Collection of strings                               | Chooses columns to select for the operation                  | Can only specify either of select and exclude                |
-| [`exclude`]         | String / Collection of strings                               | Chooses columns to be excluded for the operation             | Can only specify either of select and exclude                |
+| [`select`]          | String / Collection of strings                               | Chooses columns to select for the operation                  | Can only specify either of select and exclude. An unknown name throws a `TypeException`. |
+| [`exclude`]         | String / Collection of strings                               | Chooses columns to be excluded for the operation             | Can only specify either of select and exclude. An unknown name throws a `TypeException`. |
 | [`header`]          | Boolean / collection of strings                              | The first row of the output file                             | By default `true`, the column names. `false` writes no header row. A collection replaces the column names and should have one name per output column. |
 | [`melt`]            | Function (one argument)                                      | Reorganize each resultant row                                | Should take each row as a collection and return a collection of collections (used by `clojask.extensions.reshape/melt`) |
-| [`in-memory`]       | Boolean                                                      | Whether the computation should all be completed in memory    | If set to `true`, this affects the computation procedure of groupby-aggregation and joins. By default these operations hold only a limited number of rows in memory (as text, at most 1/32 of the maximum heap size in characters, and never more than 32 million characters) and write the rest to a temporary file on disk. With `true` they keep all groups in memory, **which will speed up the computation process**. **However, when the dataframe is larger than memory, this option should not be set to `true`.** Other operations are not affected because they natively do not require out-of-memory steps. |
+| [`in-memory`]       | Boolean                                                      | Whether the computation should all be completed in memory    | If set to `true`, this affects the computation procedure of groupby-aggregation and joins. (A group-by that aggregates with nothing but `max`, `min`, `sum`, `count` and `mean` of `clojask.api.gb-aggregate` keeps only a running value per group either way.) By default these operations hold only a limited number of rows in memory (as text, at most 1/32 of the maximum heap size in characters, and never more than 32 million characters) and write the rest to a temporary file on disk. With `true` they keep all groups in memory, **which will speed up the computation process**. **However, when the dataframe is larger than memory, this option should not be set to `true`.** Other operations are not affected because they natively do not require out-of-memory steps. |
 
 **Return**
 
@@ -568,7 +562,7 @@ A `clojask.classes.DataFrame.DataFrame` read from the output file (read without 
 | ------------------ | ----------------------- | ------------------------ | ------------------------------------------------------------ |
 | `dataframe`        | clojask.classes.DataFrame.DataFrame       | The operated object      |                                                              |
 | `trending list`    | Collection (seq vector) | Indicates the sort order | Example: ["+" "Salary" "-" "Employee"] means that sort the Salary in ascending order, if equal sort then by Employee in descending order. Sorts the input file itself, so earlier lazy operations are ignored and the dataframe must have been read from a comma-separated file. The output path must differ from the input path. |
-| `output-directory` | String                  | The output path          |                                                              |
+| `output-directory` | String                  | The output path          | As with `compute`, an existing file is only replaced once the sort has succeeded. |
 
 **Example**
 

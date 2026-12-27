@@ -179,7 +179,7 @@ Department,max(UpdateDate),sum(Salary)
 
 ```text
 max(UpdateDate),min(UpdateDate)
-Sat Dec 12 00:00:00 HKT 2020,Thu Nov 26 00:00:00 HKT 2020
+2020/12/12,2020/11/26
 ```
 
 </details>

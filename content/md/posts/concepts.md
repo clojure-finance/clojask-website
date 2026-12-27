@@ -53,7 +53,7 @@ This is why Clojask can handle files larger than memory: it never needs to hold 
 
 1. A **reader thread** reads the input file in batches of rows.
 2. Each batch goes to one of the **worker threads**. The number of workers is the second argument of `compute`, from 1 to 8. A worker takes each row of its batch through the recipe: convert the values to their types, check the filters, run the operations, and format the values back to text.
-3. The **calling thread** (yours) collects the finished batches and writes them out **in the original row order**.
+3. The **calling thread** (yours) collects the finished batches and writes them out **in the original row order**. The workers have already turned them into lines of text (since 2.2.0), so writing is all it does.
 
 Only a few batches are in flight at any time, so memory use doesn't grow with the size of the file. Everything runs inside your JVM: there is no cluster or server to set up.
 
@@ -90,7 +90,7 @@ Use about as many workers as you have CPU cores, up to the maximum of 8. More wo
 
 Files hold text, so every field starts as a string. `set-type` picks a parser (string to value) and a matching formatter (value to string): a column typed `"date:yyyy/MM/dd"` reaches your functions as a `java.util.Date` and is written back as `2020/12/12`. `set-parser` and `set-formatter` replace either half with your own function. A column with no type stays a string all the way through.
 
-If a value cannot be parsed, or a function throws, the field becomes `nil` and is written as an empty field. See [Empty fields](/posts-output/get-started/#empty-fields-and-values-that-fail-to-parse) for how to handle that, and `compute`'s `:exception true` option for stopping at the first error instead.
+If a value does not fit its type, or a function throws, the field becomes `nil` and is written as an empty field; at the end, `compute` prints a warning that counts both kinds (since 2.2.0). See [Empty fields](/posts-output/get-started/#empty-fields-and-values-that-fail-to-parse) for how to handle that, and `compute`'s `:exception true` option for stopping at the first error instead.
 
 ## Rules that follow from the recipe
 
@@ -148,7 +148,7 @@ For the same reason you can't filter on a column created by `operate`. Either wr
 
 These need more than one pass over the data, because rows that belong together can be anywhere in the file:
 
-- **`group-by` + `aggregate`.** First, every row that passes the filters is added to its group. Clojask holds a limited number of these rows in memory and writes the rest to a temporary file, under a `.clojask/` folder in the working directory. Then the workers aggregate the groups in parallel, one group at a time. An aggregation function receives a whole column of one group as a collection, so **each group must fit in memory**, but the dataset as a whole need not.
+- **`group-by` + `aggregate`.** First, every row that passes the filters is added to its group. Clojask holds a limited number of these rows in memory and writes the rest to a temporary file, under a `.clojask/` folder in the working directory. Then the workers aggregate the groups in parallel, one group at a time. An aggregation function receives a whole column of one group as a collection, so **each group must fit in memory**, but the dataset as a whole need not. The exception (since 2.2.0): if the only functions are `max`, `min`, `sum`, `count` and `mean` from `clojask.api.gb-aggregate`, Clojask keeps one running value per group and function, in a single pass, with no rows kept and no temporary file. Then even a single group may be larger than memory.
 - **`aggregate` without `group-by`** folds every row into a running result, like `reduce`. It uses constant memory however long the file is. The two kinds of aggregation take different functions; see [Aggregation Functions](/posts-output/aggregate-function/).
 - **Joins.** One dataframe is first split into groups by its join keys, as above (for an outer join, both are). The other is then streamed, and each row is matched against its group.
 
@@ -194,7 +194,7 @@ For Excel files and custom separators, pass a function that calls [clojask-io](h
 (ck/dataframe (fn [] (input/read-file "data.txt" :sep "|" :stat true :output true)))
 ```
 
-**Output.** `compute` picks the format from the file extension: `csv`, `tsv`, `tab`, `txt` and `dat` are written as text, and `.xlsx` as an Excel workbook (built in memory, so only for results that fit). In text files, a field in double quotes can contain separators and line breaks: `dataframe` reads such fields, and `compute` puts quotes around the fields that need them (since 2.1.6). An existing file is overwritten. With `nil` instead of a path, the result is returned as a vector of rows, header first. Options choose the columns (`:select`, `:exclude`), the header (`:header`), and how each row is written (`:output`, `:melt`).
+**Output.** `compute` picks the format from the file extension: `csv`, `tsv`, `tab`, `txt` and `dat` are written as text, and `.xlsx` as an Excel workbook (built in memory, so only for results that fit). In text files, a field in double quotes can contain separators and line breaks: `dataframe` reads such fields, and `compute` puts quotes around the fields that need them (since 2.1.6). An existing file is overwritten, but only once `compute` has succeeded; a failed run leaves it as it was (since 2.2.0). With `nil` instead of a path, the result is returned as a vector of rows, header first. Options choose the columns (`:select`, `:exclude`), the header (`:header`), and how each row is written (`:output`, `:melt`).
 
 ## When to use something else
 

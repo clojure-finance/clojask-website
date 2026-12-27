@@ -12,13 +12,13 @@ Clojask is on [Clojars](https://clojars.org/com.github.clojure-finance/clojask).
 For a new project, this is the complete `deps.edn`:
 
 ```clojure
-{:deps {com.github.clojure-finance/clojask {:mvn/version "2.1.7"}}}
+{:deps {com.github.clojure-finance/clojask {:mvn/version "2.2.0"}}}
 ```
 
 Leiningen (`project.clj`):
 
 ```clojure
-[com.github.clojure-finance/clojask "2.1.7"]
+[com.github.clojure-finance/clojask "2.2.0"]
 ```
 
 This also brings in [clojask-io](https://github.com/clojure-finance/clojask-io), which reads and writes the files. In your code, require the API under a short alias:
@@ -88,7 +88,7 @@ Employee,EmployeeName,Department,Salary,UpdateDate
 7,Amy,11,50000,2020/11/26
 ```
 
-Seven rows fit in memory, of course. The point is that the same code works unchanged on a file with a billion rows. All outputs below come from running the code with Clojask 2.1.7.
+Seven rows fit in memory, of course. The point is that the same code works unchanged on a file with a billion rows. All outputs below come from running the code with Clojask 2.2.0.
 
 ### 1. Create a dataframe
 
@@ -127,13 +127,13 @@ Every column starts out as a string. Before you can compare or add salaries, tel
 ```
 
 ```text
-|         Employee |     EmployeeName |       Department |            Salary |       UpdateDate |
-|------------------+------------------+------------------+-------------------+------------------|
-| java.lang.String | java.lang.String | java.lang.String | java.lang.Integer | java.lang.String |
-|                1 |            Alice |               11 |               300 |       2020/12/12 |
-|                2 |              Bob |               11 |               600 |       2020/12/01 |
-|                3 |            Carla |               12 |               900 |       2020/12/03 |
-|              ... |              ... |              ... |               ... |              ... |
+|         Employee |     EmployeeName |       Department |         Salary |       UpdateDate |
+|------------------+------------------+------------------+----------------+------------------|
+| java.lang.String | java.lang.String | java.lang.String | java.lang.Long | java.lang.String |
+|                1 |            Alice |               11 |            300 |       2020/12/12 |
+|                2 |              Bob |               11 |            600 |       2020/12/01 |
+|                3 |            Carla |               12 |            900 |       2020/12/03 |
+|              ... |              ... |              ... |            ... |              ... |
 ```
 
 The other types are `double`, `date` and `datetime`; see [Column types](#column-types) below.
@@ -149,15 +149,15 @@ Amy's salary of 50000 looks like a typo, so drop salaries of 10000 or more. Then
 ```
 
 ```text
-|         Employee |     EmployeeName |       Department |            Salary |       UpdateDate |          Bonus |
-|------------------+------------------+------------------+-------------------+------------------+----------------|
-| java.lang.String | java.lang.String | java.lang.String | java.lang.Integer | java.lang.String | java.lang.Long |
-|                1 |            Alice |               11 |               300 |       2020/12/12 |             30 |
-|                2 |              Bob |               11 |               600 |       2020/12/01 |             60 |
-|                3 |            Carla |               12 |               900 |       2020/12/03 |             90 |
-|                4 |           Daniel |               12 |              1000 |       2020/12/05 |            100 |
-|                5 |           Evelyn |               13 |               800 |       2020/12/03 |             80 |
-|                6 |        Ferdinand |               21 |               700 |       2020/12/05 |             70 |
+|         Employee |     EmployeeName |       Department |         Salary |       UpdateDate |          Bonus |
+|------------------+------------------+------------------+----------------+------------------+----------------|
+| java.lang.String | java.lang.String | java.lang.String | java.lang.Long | java.lang.String | java.lang.Long |
+|                1 |            Alice |               11 |            300 |       2020/12/12 |             30 |
+|                2 |              Bob |               11 |            600 |       2020/12/01 |             60 |
+|                3 |            Carla |               12 |            900 |       2020/12/03 |             90 |
+|                4 |           Daniel |               12 |           1000 |       2020/12/05 |            100 |
+|                5 |           Evelyn |               13 |            800 |       2020/12/03 |             80 |
+|                6 |        Ferdinand |               21 |            700 |       2020/12/05 |             70 |
 ```
 
 Your functions receive one value per column you name, already converted to the column's type. `filter` keeps the rows where the function returns true. `operate` with a new column name (`"Bonus"`) adds a column; without one, it changes the column in place.
@@ -282,7 +282,7 @@ That's the whole workflow. [Core Concepts](/posts-output/concepts/) explains wha
 | Type | Java class | Example |
 | ---- | ---------- | ------- |
 | `string` | `java.lang.String` | The default for every column (except Excel input, where cells keep their types) |
-| `int` | `java.lang.Integer` | `(ck/set-type df "Salary" "int")` |
+| `int` | `java.lang.Long` | A whole number of up to 64 bits: `(ck/set-type df "Salary" "int")` |
 | `double` | `java.lang.Double` | Accepts floats and integers: `(ck/set-type df "Price" "double")` |
 | `date` | `java.util.Date` | A date without a time. Default pattern `yyyy-MM-dd`; for `2020/11/12` use `"date:yyyy/MM/dd"` |
 | `datetime` | `java.util.Date` | A date and time. Give a pattern with the time fields, such as `"datetime:yyyy/MM/dd HH:mm:ss"` |
@@ -312,31 +312,40 @@ Real files have gaps. Take this version of the employee data:
 (ck/set-type df "Salary" "int")
 ```
 
-- A value that the type's parser cannot read, such as Bob's `N/A`, becomes `nil`. So does an empty field in a typed column. In the output, `nil` is written as an empty field.
+- A value that does not fit the type, such as Bob's `N/A`, becomes `nil`. So does an empty field in a typed column. In the output, `nil` is written as an empty field. (A date with a pattern, such as `date:yyyy/MM/dd`, is stricter: an empty field is fine, anything else that does not match is an error.)
 - An empty field in a column that keeps the default `string` type, such as Carla's **Department**, stays the empty string `""`.
 
-Your functions therefore have to cope with `nil` (or `""`). If they don't, Clojask's default is forgiving: an operation that throws on a row writes `nil` to that field, and `compute` carries on.
+Your functions therefore have to cope with `nil` (or `""`):
 
 ```clojure
-(ck/operate df (fn [salary] (* salary 2)) "Salary")
+(ck/operate df (fn [salary] (when salary (* salary 2))) "Salary")
 (ck/compute df 8 "output.csv")
 ;; Bob's Salary is empty in output.csv
 ```
 
-While developing, pass `:exception true` so that the first exception stops `compute` and you see it:
+`compute` does not drop such values silently. At the end it prints a warning with the number of cells that did not fit their type, per column, and the first of them:
+
+```text
+WARNING: 1 cell did not fit the type of the column and became empty: 1 in "Salary" (int). The first was "N/A" in "Salary", data row 2.
+```
+
+Fields that were empty to begin with are not counted. If you expect values like `N/A`, give the column your own parser, and there is nothing to warn about:
+
+```clojure
+;; read "N/A" as -1
+(ck/set-parser df "Salary" (fn [s] (if (= s "N/A") -1 (parse-long s))))
+```
+
+What if a function does not cope, like `(fn [salary] (* salary 2))`, which throws on `nil`?
+
+- Each operation is tried on the first 100 rows as soon as you add it. If it throws there, as it would for Bob, `operate` throws right away and the dataframe stays as it was, so a function that cannot work fails before a long `compute` starts. To turn that check off, call `(ck/enable-debug)`.
+- Further down the file, the default is forgiving: the value becomes empty, `compute` carries on, and at the end it prints a second kind of warning, with the number of values that could not be calculated and the row, input and error of the first one.
+
+While developing, pass `:exception true` so that the first such exception stops `compute` instead:
 
 ```clojure
 (ck/compute df 8 "output.csv" :exception true)
 ```
-
-If you need different handling, give the column your own parser:
-
-```clojure
-;; read "N/A" as -1
-(ck/set-parser df "Salary" (fn [s] (if (= s "N/A") -1 (Integer/parseInt s))))
-```
-
-> **Note** Each operation is also tried on a sample from the start of the file as soon as you add it, so a function that cannot work at all fails right away rather than halfway through a long `compute`. To turn that check off, call `(ck/enable-debug)`.
 
 ## Next steps
 

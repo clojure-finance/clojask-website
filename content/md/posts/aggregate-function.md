@@ -50,7 +50,7 @@ West,30
 West,40
 ```
 
-Need to install Clojask first? Follow [Get Started](/posts-output/get-started/). These examples use Clojask 2.1.7 and start from a fresh dataframe each time.
+Need to install Clojask first? Follow [Get Started](/posts-output/get-started/). These examples use Clojask 2.2.0 and start from a fresh dataframe each time.
 
 ### Whole-file example
 
@@ -147,9 +147,10 @@ Use a positive integer for *k*. `smallestk` works the same way, keeping the smal
 ## Missing values and memory
 
 - **Missing numbers:** empty or unparseable values in typed columns become `nil`. Numeric functions such as `sum`, `mean`, and `sd` do not automatically skip them. Filter them out before aggregating, or handle them in a custom function.
-- **Minimum and maximum:** `compare` places `nil` below other values. A `nil` makes `min` return `nil`; `max` returns the greatest non-nil value if there is one.
+- **Minimum, maximum and median:** `compare` places `nil` below other values. A `nil` makes `min` return `nil` and `median` come out too low; `max` returns the greatest non-nil value if there is one.
 - **Counting:** `count` includes missing values. Filter first if you want to count only valid amounts.
-- **Memory:** a group function receives the full column for that group, so that collection must fit in memory. A whole-file function receives one value at a time; keep its running result small to retain that memory advantage.
+- **Memory:** a group-by that uses only `gb-agg/max`, `min`, `sum`, `count` and `mean` keeps one running value per group and function, not the rows, so a group may be larger than memory (since 2.2.0). Any other group function, also one of these five wrapped in a function of your own, receives the full column for that group, so that collection must fit in memory. A whole-file function receives one value at a time; keep its running result small to retain that memory advantage.
+- **Formatting:** a result is written with the formatter of its column (see [`set-type`](/posts-output/API/#set-type) and [`set-formatter`](/posts-output/API/#set-formatter)), so the `max` of a date column looks like the dates in it. That includes `count`, so count a column without a formatter of your own.
 - **No rows:** a whole-file aggregation with no input rows writes an empty cell for each result, including `count`.
 
 To exclude missing amounts, add this step after `set-type` and before grouping or aggregating:

@@ -24,7 +24,7 @@ Based on this API, we can define the `cbind` and `rbind` function for two csv fi
 
 #### `cbind-csv`
 
-Joins some csv files into a new dataframe by columns.
+Joins some csv files into a new dataframe by columns. The result has as many rows as the shortest file.
 
 | Argument   | Type   | Function                        | Remarks                                                     |
 | ---------- | ------ | ------------------------------- | ----------------------------------------------------------- |
@@ -62,13 +62,13 @@ Joins some csv files into a new dataframe by columns.
 
 #### `rbind-csv`
 
-Joins some csv files into a new dataframe by rows.
+Joins some csv files into a new dataframe by rows. The column names are those of the first file; columns are matched by position, not by name.
 
 | Argument   | Type   | Function                        | Remarks                                                   |
 | ---------- | ------ | ------------------------------- | --------------------------------------------------------- |
 | path-a     | String | The path of the first csv file  | Can be absolute or relative path                          |
 | path-b     | String | The path of the second csv file | Can be absolute or relative path                          |
-| [path-c's] | String | Paths of further csv files      | Can be absolute or relative path; the number is not fixed |
+| [path-c's] | String | Paths of further csv files      | Can be absolute or relative path; the number is not limited |
 
 **Example**
 
@@ -153,7 +153,7 @@ Reshape the dataframe from wide to long.
 
 #### `dcast`
 
-Reshape the dataframe from long to wide. Reversible to `melt`. `dcast` adds its group-by and aggregations to the dataframe it is given, so give each call a fresh dataframe.
+Reshape the dataframe from long to wide, the inverse of `melt`. `dcast` adds its group-by and aggregations to the dataframe it is given, so give each call a fresh dataframe.
 
 | Argument     | Type                                 | Function                                    | Remarks                                                      |
 | ------------ | ------------------------------------ | ------------------------------------------- | ------------------------------------------------------------ |
