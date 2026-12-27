@@ -12,13 +12,13 @@ Clojask is on [Clojars](https://clojars.org/com.github.clojure-finance/clojask).
 For a new project, this is the complete `deps.edn`:
 
 ```clojure
-{:deps {com.github.clojure-finance/clojask {:mvn/version "2.3.0"}}}
+{:deps {com.github.clojure-finance/clojask {:mvn/version "2.3.1"}}}
 ```
 
 Leiningen (`project.clj`):
 
 ```clojure
-[com.github.clojure-finance/clojask "2.3.0"]
+[com.github.clojure-finance/clojask "2.3.1"]
 ```
 
 This also brings in [clojask-io](https://github.com/clojure-finance/clojask-io), which reads and writes the files. In your code, require the API under a short alias:

@@ -24,9 +24,9 @@
    {:file    "groupby_aggregate.clj"
     :ns      "groupby-aggregate"
     :title   "Group-by and aggregate"
-    :about   "Aggregate within each department after `group-by`, then aggregate the whole dataframe without grouping. Note the different function namespaces: `gb-agg` for groups, `agg` for the whole dataframe."
+    :about   "Aggregate within each department after `group-by`, then aggregate the whole dataframe without grouping. `spread` is an aggregate of your own made with `running-aggregate`: a group-by with only such functions keeps one value per group and no rows. The functions of `gb-agg` that keep a running value, such as `mean`, also aggregate the whole dataframe."
     :inputs  ["employees.csv"]
-    :outputs ["gb-agg.csv" "agg.csv"]}
+    :outputs ["gb-agg.csv" "gb-running.csv" "agg.csv"]}
    {:file    "ordinary_join.clj"
     :ns      "ordinary-join"
     :title   "Inner, left and right join"

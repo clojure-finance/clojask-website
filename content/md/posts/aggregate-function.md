@@ -36,7 +36,7 @@ Use these aliases for all examples on this page:
          '[clojask.api.gb-aggregate :as gb-agg])
 ```
 
-> **Tip** The namespaces are not interchangeable. Use `agg/sum` without grouping and `gb-agg/sum` after `ck/group-by`.
+> **Tip** Since 2.3.1 you need not keep the two namespaces apart. The built-in `agg` functions also work after `ck/group-by`, and the `gb-agg` functions that keep a running value (`max`, `min`, `sum`, `count`, `mean`, `smallest3`, `largest3`) also summarize a whole file. `median`, `mode`, `sd` and `skew` need all the values of a group at once, so they are for groups only. Before 2.3.1, use `agg/sum` without grouping and `gb-agg/sum` after `ck/group-by`.
 
 ## Try it with a small file
 
@@ -50,26 +50,29 @@ West,30
 West,40
 ```
 
-Need to install Clojask first? Follow [Get Started](/posts-output/get-started/). These examples use Clojask 2.3.0 and start from a fresh dataframe each time.
+Need to install Clojask first? Follow [Get Started](/posts-output/get-started/). These examples use Clojask 2.3.1 and start from a fresh dataframe each time.
 
 ### Whole-file example
 
-Add up all four amounts and count the rows. Set the column type before using a numeric aggregation; CSV values start as strings.
+Add up all four amounts, count the rows and take the average. Set the column type before using a numeric aggregation; CSV values start as strings.
 
 ```clojure
 (-> (ck/dataframe "sales.csv")
     (ck/set-type "Amount" "int")
     (ck/aggregate agg/sum "Amount" "total")
     (ck/aggregate agg/count "Amount" "rows")
+    (ck/aggregate gb-agg/mean "Amount" "average")
     (ck/compute 4 "totals.csv" :exception true))
 ```
 
 **totals.csv** — one summary row:
 
 ```text
-total,rows
-100,4
+total,rows,average
+100,4,25.0
 ```
+
+There is no `agg/mean`: the mean of a whole file is `gb-agg/mean`, which keeps a running sum and count (since 2.3.1).
 
 ### Per-group example
 
@@ -100,7 +103,7 @@ The last argument to `aggregate` names the output column. See the [aggregate API
 
 ### Available in both namespaces
 
-Use the `agg/` prefix for a whole file and `gb-agg/` for a group. For example, choose `agg/max` or `gb-agg/max` according to your pipeline.
+Either prefix works for a whole file and for a group (since 2.3.1; before, `agg/` was for a whole file only and `gb-agg/` for a group only).
 
 | Function | What it returns |
 | -------- | --------------- |
@@ -114,7 +117,7 @@ Use the `agg/` prefix for a whole file and `gb-agg/` for a group. For example, c
 
 ### Available for groups only
 
-These functions use the `gb-agg/` prefix and receive a collection of values.
+These functions use the `gb-agg/` prefix and receive a collection of values. `mean` is the exception: it also works on a whole file, as in the example above.
 
 | Function | What it returns |
 | -------- | --------------- |
@@ -149,7 +152,7 @@ Use a positive integer for *k*. `smallestk` works the same way, keeping the smal
 - **Missing numbers:** empty or unparseable values in typed columns become `nil`. Numeric functions such as `sum`, `mean`, and `sd` do not automatically skip them. Filter them out before aggregating, or handle them in a custom function.
 - **Minimum, maximum and median:** `compare` places `nil` below other values. A `nil` makes `min` return `nil` and `median` come out too low; `max` returns the greatest non-nil value if there is one.
 - **Counting:** `count` includes missing values. Filter first if you want to count only valid amounts.
-- **Memory:** a group-by that uses only `gb-agg/max`, `min`, `sum`, `count` and `mean` keeps one running value per group and function, not the rows, so a group may be larger than memory (since 2.2.0). Any other group function, also one of these five wrapped in a function of your own, receives the full column for that group, so that collection must fit in memory. A whole-file function receives one value at a time; keep its running result small to retain that memory advantage.
+- **Memory:** a group-by that uses only `max`, `min`, `sum`, `count`, `mean`, `smallest3` and `largest3` (of either namespace), or functions made with [`running-aggregate`](#either-keep-a-running-value), keeps one running value per group and function, not the rows, so a group may be larger than memory (since 2.2.0; `smallest3`, `largest3` and `running-aggregate` since 2.3.1). Any other group function, also one of these wrapped in a function of your own (as `smallestk` and `largestk` have to be), receives the full column for that group, so that collection must fit in memory. A whole-file function receives one value at a time; keep its running result small to retain that memory advantage.
 - **Formatting:** a result is written with the formatter of its column (see [`set-type`](/posts-output/API/#set-type) and [`set-formatter`](/posts-output/API/#set-formatter)), so the `max` of a date column looks like the dates in it. That includes `count`, so count a column without a formatter of your own.
 - **No rows:** a whole-file aggregation with no input rows writes an empty cell for each result, including `count`.
 
@@ -202,6 +205,44 @@ This function returns the difference between the largest and smallest non-nil va
 ```
 
 Pass `value-range` in place of `gb-agg/mean` in the per-group example to get the range for each team. Clojure's own `count` also works as a group aggregation function.
+
+### Either: keep a running value
+
+If your summary only needs a value that it updates with every row, as a sum or a maximum does, make it with `gb-agg/running-aggregate` (since 2.3.1). It works after `group-by` and on a whole file. A group-by whose functions are all of this kind, the built-in ones included, keeps that value per group and not the rows: it is faster, a group may be larger than memory, and it writes no temporary files.
+
+```clojure
+(gb-agg/running-aggregate
+ {:first  (fn [x] ...)        ;; optional: the value after the first row, by default x itself
+  :step   (fn [value x] ...)  ;; the value after another row
+  :result (fn [value] ...)})  ;; optional: the summary, by default the value itself
+```
+
+This is the range again, without keeping the values (it assumes that none is missing):
+
+```clojure
+(def value-range
+  (gb-agg/running-aggregate
+   {:first  (fn [x] [x x])
+    :step   (fn [[low high] x] [(min low x) (max high x)])
+    :result (fn [[low high]] (- high low))}))
+
+(-> (ck/dataframe "sales.csv")
+    (ck/set-type "Amount" "int")
+    (ck/group-by "Team")
+    (ck/aggregate gb-agg/sum "Amount" "total")
+    (ck/aggregate value-range "Amount" "range")
+    (ck/compute 4 "ranges.csv" :exception true))
+```
+
+**ranges.csv**:
+
+```text
+Team,total,range
+East,30,10
+West,70,10
+```
+
+Name the output column, as above; otherwise it is called `fn(Amount)`. Without the `group-by` and the `total`, the same function gives the range of the whole file, 30.
 
 ## Next steps
 

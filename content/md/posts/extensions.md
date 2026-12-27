@@ -137,6 +137,7 @@ Reshape the dataframe from wide to long.
 | measure        | vector of strings | The measurement columns                   | In the result, the measurement names will become one column and the values will become another. |
 | [:measure-name] | String            | The name of the measurement in the result | By default "measure"                                         |
 | [:value-name]   | String            | The name of the value in the result       | By default "value"                                           |
+| [:num-worker]   | int               | The number of worker threads (since 2.3.1) | By default 1                                                |
 
 **Example**
 
@@ -164,6 +165,7 @@ Reshape the dataframe from long to wide, the inverse of `melt`. `dcast` adds its
 | value-name   | String | The column holding the values | |
 | values       | vector of string/int/double/datetime | The value choices of the measurement column | The order matters as in the result file.                     |
 | [:vals-name] | vector of string                     | The name of the value columns               | By default, same as `values`                                 |
+| [:num-worker] | int                                 | The number of worker threads (since 2.3.1)  | By default 8                                                 |
 
 **Example**
 

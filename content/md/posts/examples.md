@@ -119,11 +119,21 @@ Meow	3.2
 
 ## Group-by and aggregate
 
-Aggregate within each department after `group-by`, then aggregate the whole dataframe without grouping. Note the different function namespaces: `gb-agg` for groups, `agg` for the whole dataframe.
+Aggregate within each department after `group-by`, then aggregate the whole dataframe without grouping. `spread` is an aggregate of your own made with `running-aggregate`: a group-by with only such functions keeps one value per group and no rows. The functions of `gb-agg` that keep a running value, such as `mean`, also aggregate the whole dataframe.
 
 Source: [`groupby_aggregate.clj`](https://github.com/clojure-finance/clojask-examples/blob/main/src/clojask_examples/groupby_aggregate.clj) · run with `clojure -M -m clojask-examples.groupby-aggregate`
 
 ```clojure
+;; An aggregate that only needs a value per group as the rows go by: the
+;; difference between the largest and the smallest value. A group-by with
+;; nothing but such functions (the given max, min, sum, count and mean are of
+;; this kind too) keeps no rows, so its groups may be larger than memory.
+(def spread
+  (gb-agg/running-aggregate
+   {:first  (fn [x] [x x])
+    :step   (fn [[low high] x] [(min low x) (max high x)])
+    :result (fn [[low high]] (- high low))}))
+
 (defn -main
   []
   ;; groupby aggregate
@@ -138,12 +148,22 @@ Source: [`groupby_aggregate.clj`](https://github.com/clojure-finance/clojask-exa
   (ck/aggregate df #(reduce + %) "Salary" "sum(Salary)")
   (ck/compute df 8 "outputs/gb-agg.csv")
 
+  ;; groupby aggregate that keeps no rows
+  (def df (ck/dataframe "resources/employees.csv"))
+  (ck/set-type df "Salary" "int")
+  (ck/group-by df "Department")
+  (ck/aggregate df gb-agg/mean "Salary")
+  (ck/aggregate df spread "Salary" "spread(Salary)")
+  (ck/compute df 8 "outputs/gb-running.csv")
+
   ;; direct aggregate
   (def df (ck/dataframe "resources/employees.csv"))
   (ck/set-type df "UpdateDate" "date:yyyy/MM/dd")
   (ck/set-type df "Salary" "int")
   (ck/aggregate df agg/max "UpdateDate")
   (ck/aggregate df agg/min "UpdateDate") ;; can aggregate on multiple columns
+  ;; the functions of gb-aggregate that keep a running value work here too
+  (ck/aggregate df gb-agg/mean "Salary")
   (ck/compute df 8 "outputs/agg.csv"))
 ```
 
@@ -175,11 +195,23 @@ Department,max(UpdateDate),sum(Salary)
 
 </details>
 <details>
+<summary>Output <code>gb-running.csv</code></summary>
+
+```text
+Department,mean(Salary),spread(Salary)
+11,16966.66666666667,49700
+12,950.0,100
+13,800.0,0
+21,700.0,0
+```
+
+</details>
+<details>
 <summary>Output <code>agg.csv</code></summary>
 
 ```text
-max(UpdateDate),min(UpdateDate)
-2020/12/12,2020/11/26
+max(UpdateDate),min(UpdateDate),mean(Salary)
+2020/12/12,2020/11/26,7757.142857142857
 ```
 
 </details>
